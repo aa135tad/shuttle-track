@@ -285,10 +285,17 @@ def main() -> None:
             else:
                 st.write(f"⬜ {label}")
 
-        if st.button("🔄 清除重選角點", use_container_width=True):
-            st.session_state["corners"] = []
-            st.session_state["last_click"] = None
-            st.rerun()
+        col_undo, col_clear = st.columns(2)
+        with col_undo:
+            if st.button("↩️ 退回上一步", disabled=len(corners) == 0, use_container_width=True):
+                corners.pop()
+                st.session_state["corners"] = corners
+                st.rerun()
+        with col_clear:
+            if st.button("🔄 清除全部", disabled=len(corners) == 0, use_container_width=True):
+                st.session_state["corners"] = []
+                st.session_state["last_click"] = None
+                st.rerun()
 
         st.markdown("---")
         ready = len(corners) == 4

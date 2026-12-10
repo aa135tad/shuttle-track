@@ -302,7 +302,8 @@
     }
 
     #sec-2 .section-tag,
-    #sec-5 .section-tag {
+    #sec-5 .section-tag,
+    #sec-8 .section-tag {
       background: #d5efe8;
       color: #186a5e;
     }
@@ -311,6 +312,11 @@
     #sec-6 .section-tag {
       background: #fff0cc;
       color: #9c6514;
+    }
+
+    #sec-7 .section-tag {
+      background: #e6dcf7;
+      color: #65479c;
     }
 
     .section-header h3 {
@@ -565,6 +571,8 @@
         <li><a class="nav-link" href="#sec-4"><span class="nav-num">04</span>Colab GPU 模型訓練</a></li>
         <li><a class="nav-link" href="#sec-5"><span class="nav-num">05</span>系統核心技術與演算法</a></li>
         <li><a class="nav-link" href="#sec-6"><span class="nav-num">06</span>自錄影片實測與成果</a></li>
+        <li><a class="nav-link" href="#sec-7"><span class="nav-num">07</span>開發迭代與問題排除</a></li>
+        <li><a class="nav-link" href="#sec-8"><span class="nav-num">08</span>系統限制與未來展望</a></li>
       </ul>
     </div>
     <div class="sidebar-footer">
@@ -830,6 +838,73 @@
             分析完成後將 <code>outputs/*_trails.png</code> 複製為 <code>outputs/demo_trails.png</code> 即可顯示。
           </div>
           <div class="media-caption">圖 6-3：2D 羽球場全場移動軌跡總覽圖</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section id="sec-7">
+      <div class="section-header">
+        <span class="section-tag">07</span>
+        <h3>開發迭代紀錄（問題與解法對照表）</h3>
+      </div>
+      <p>
+        在實際測試公開比賽影片與模擬學校半場拍攝環境的過程中，針對遇到的實務問題進行了多次通用化改良，確保系統可穩定套用於不同視角與光線條件之羽球影片：
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">實測遇到的問題</th>
+            <th style="width: 34%;">原因分析</th>
+            <th style="width: 44%;">系統改良解法（通用規則）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>斜拍切角或半場拍攝無法點選全場四角</strong></td>
+            <td>攝影機角度受限，近端底角超出畫面外，或學校錄影僅拍到單邊半場。</td>
+            <td>新增 <strong>4 種校正模式</strong>（全場、半場、跨網核心、前發球區）搭配<strong>即時 2D 點選範例圖</strong>與<strong>單步退回按鈕</strong>，透過任意 4 個已知線條交點即可推算整座球場。</td>
+          </tr>
+          <tr>
+            <td><strong>轉播剪接導致球員分裂成 16 位</strong></td>
+            <td>發球間隔剪接慢動作重播或特寫，使 ByteTrack 重新賦予新 ID。</td>
+            <td>新增 <strong>「單打半場 ID 鎖定模式」</strong>，依網子遠近半場固定鎖定為 <code>Player 1</code> 與 <code>Player 2</code>；自由模式亦過濾低於 15 幀之短暫雜訊。</td>
+          </tr>
+          <tr>
+            <td><strong>背景誤框造成跨場斜線</strong></td>
+            <td>同半場之線審/網柱偶爾被誤判為球員，或換幕跳點直接連線。</td>
+            <td>實作 <strong>「每半場最大框篩選」</strong>（每幀每區僅留最大面積球員本體）與 <strong>「瞬移自動斷線」</strong>（單幀移動 &gt; 1.8m 自動斷開重繪）。</td>
+          </tr>
+          <tr>
+            <td><strong>瀏覽器無法直接播放輸出影片</strong></td>
+            <td>OpenCV 預設 <code>mp4v</code> 編碼與現代瀏覽器 HTML5 <code>&lt;video&gt;</code> 不相容。</td>
+            <td>改用 <strong>PyAV (<code>libx264</code> / <code>yuv420p</code>)</strong> 輸出標準 H.264 MP4，確保 Streamlit 網頁可直接內嵌播放。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 08 -->
+    <section id="sec-8">
+      <div class="section-header">
+        <span class="section-tag">08</span>
+        <h3>系統限制與未來展望</h3>
+      </div>
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>📌 目前系統限制</h4>
+          <p>
+            • <strong>固定機位假設</strong>：透視變換（Homography）假設影片拍攝期間攝影機固定不動，若為手持大幅度跟拍，2D 投影會產生偏移。<br />
+            • <strong>純 CPU 推論速度</strong>：本機在無 GPU 環境下逐幀推論較耗時，需透過「跳幀加速」與「歷史快取載入」平衡展示流暢度。
+          </p>
+        </div>
+        <div class="info-card">
+          <h4>🚀 未來延伸方向（Future Work）</h4>
+          <p>
+            • <strong>高速羽球軌跡整合</strong>：串接 <code>TrackNetV3</code> 追蹤羽球落點，結合球員站位進行「擊球－跑位」戰術關聯分析。<br />
+            • <strong>雙打自動分隊</strong>：透過球衣顏色聚類（Color Clustering）自動區分雙打兩隊陣容。<br />
+            • <strong>擊球動作辨識</strong>：結合 <code>YOLOv8-Pose</code> 骨架關鍵點，統計殺球、挑球與網前小球次數。
+          </p>
         </div>
       </div>
     </section>
