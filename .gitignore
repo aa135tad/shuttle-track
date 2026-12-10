@@ -1,0 +1,24 @@
+# Virtual environment
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Media, datasets & large model files
+datasets/
+records/*.mp4
+videos/*.mp4
+videos/*.mov
+videos/*.avi
+outputs/*.mp4
+outputs/*.avi
+outputs/*.json
+models/*.pt
+!models/best.pt
+models/*.onnx
+runs/
+
+# OS & IDE
+.DS_Store
+Thumbs.db

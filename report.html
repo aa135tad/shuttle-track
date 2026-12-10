@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShuttleTrack — 開發歷程與成果報告 | 吳佳蓉</title>
+  <style>
+    :root {
+      --bg: #fafbfd;
+      --surface: #ffffff;
+      --surface-alt: #f3f7f6;
+      --primary: #2a9d8f;
+      --primary-light: #52b788;
+      --coral: #ff8c78;
+      --mint: #38b2ac;
+      --lavender: #f4a261;
+      --accent: #f4a261;
+      --accent-soft: #fff5e6;
+      --text: #263238;
+      --text-muted: #5c6b73;
+      --border: #e6ecee;
+      --sidebar-w: 265px;
+      --radius: 16px;
+      --shadow: 0 6px 22px rgba(42, 157, 143, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation — Misty Pale Lavender-White */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: linear-gradient(180deg, #f7f4fc 0%, #efeaf8 65%, #e9e2f5 100%);
+      border-right: 1px solid #dfd7ee;
+      color: #352d4a;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .brand {
+      border-bottom: 1px solid #dfd7ee;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      background: #e6dcf7;
+      color: #65479c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #2f2645;
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: #6b6184;
+      margin-top: 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #4b4166;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(255, 255, 255, 0.88);
+      color: #5b3e96;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(124, 98, 184, 0.12);
+      transform: translateX(3px);
+    }
+
+    .nav-num {
+      font-size: 11px;
+      font-weight: 700;
+      background: #e3daf5;
+      color: #5b3e96;
+      padding: 2px 7px;
+      border-radius: 6px;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    .nav-link.active .nav-num {
+      background: #8a70be;
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #dfd7ee;
+      font-size: 12.5px;
+      color: #6b6184;
+    }
+
+    .sidebar-footer strong {
+      color: #2f2645;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .repo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dfd7ee;
+      color: #5b3e96;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .repo-btn:hover {
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(124, 98, 184, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 36px 48px 72px;
+      max-width: 1120px;
+    }
+
+    /* Hero Banner — Soft Pastel Gradient */
+    .hero {
+      background: linear-gradient(135deg, #dff5ec 0%, #fff3d6 52%, #ffe2d9 100%);
+      color: #1f2d30;
+      border: 1px solid #e6ecea;
+      border-radius: 20px;
+      padding: 36px 40px;
+      box-shadow: 0 10px 28px rgba(42, 157, 143, 0.08);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #2f4858;
+    }
+
+    .hero h2 {
+      font-size: 29px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+      color: #1e2d2f;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: #465a5e;
+      margin-bottom: 20px;
+    }
+
+    .hero-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .flow-node {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 10px 15px;
+      display: flex;
+      flex-direction: column;
+      min-width: 145px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .flow-node span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2a9d8f;
+      letter-spacing: 0.04em;
+    }
+
+    .flow-node strong {
+      font-size: 14px;
+      color: #1e2d2f;
+    }
+
+    .flow-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: #6c8589;
+    }
+
+    /* Section Cards */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--surface-alt);
+    }
+
+    .section-tag {
+      background: #ffe3d8;
+      color: #c2553a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    #sec-2 .section-tag,
+    #sec-5 .section-tag {
+      background: #d5efe8;
+      color: #186a5e;
+    }
+
+    #sec-3 .section-tag,
+    #sec-6 .section-tag {
+      background: #fff0cc;
+      color: #9c6514;
+    }
+
+    .section-header h3 {
+      font-size: 21px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    p + p {
+      margin-top: 10px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .info-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .info-card h4 {
+      font-size: 15px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .info-card p,
+    .info-card li {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .stat-card {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Callout */
+    .callout {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14.5px;
+    }
+
+    .callout strong {
+      color: #92400e;
+    }
+
+    /* Pipeline Steps */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pipe-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .pipe-step .step-no {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .pipe-step h5 {
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .pipe-step p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #edf2ef;
+      color: #0f4c3a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    /* Media / Placeholder Slots */
+    .media-slot {
+      border: 2px dashed #b7cfc0;
+      background: #f9fcfa;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .media-slot img,
+    .media-slot video {
+      max-width: 100%;
+      border-radius: 8px;
+      cursor: zoom-in;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .media-placeholder {
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .media-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .status-pending {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 960px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      .main {
+        margin-left: 0;
+        padding: 24px 18px;
+      }
+      .grid-2, .grid-3, .pipeline {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 0; max-width: 100%; }
+      section { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-badge">115-1 期末專題紀錄</span>
+        <h1>ShuttleTrack<br />羽球動態軌跡系統</h1>
+        <p>物件偵測 × 追蹤 × 2D 空間投影</p>
+      </div>
+      <ul class="nav-list">
+        <li><a class="nav-link active" href="#sec-1"><span class="nav-num">01</span>專題動機與題目演進</a></li>
+        <li><a class="nav-link" href="#sec-2"><span class="nav-num">02</span>開發環境與架構設計</a></li>
+        <li><a class="nav-link" href="#sec-3"><span class="nav-num">03</span>Roboflow 開源資料集</a></li>
+        <li><a class="nav-link" href="#sec-4"><span class="nav-num">04</span>Colab GPU 模型訓練</a></li>
+        <li><a class="nav-link" href="#sec-5"><span class="nav-num">05</span>系統核心技術與演算法</a></li>
+        <li><a class="nav-link" href="#sec-6"><span class="nav-num">06</span>自錄影片實測與成果</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer">
+      <strong>1160521901 吳佳蓉</strong>
+      115-1 人工智慧影像判釋應用
+      <a class="repo-btn" href="https://github.com/aa135tad/shuttle-track" target="_blank" rel="noopener">
+        🔗 GitHub 專案原始碼
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="hero-meta">
+        <span class="chip">📚 115-1 人工智慧影像判釋應用</span>
+        <span class="chip">👤 1160521901 吳佳蓉</span>
+        <span class="chip">🏸 電腦視覺專題開發歷程</span>
+        <a class="chip" href="https://github.com/aa135tad/shuttle-track" target="_blank" rel="noopener" style="text-decoration:none; font-weight:700;">🔗 GitHub: aa135tad/shuttle-track</a>
+      </div>
+      <h2>羽球場球員動態軌跡追蹤與 2D 空間投影分析系統</h2>
+      <p>單支球場影片 ➜ 自動追蹤球員軌跡 × 2D 站位熱區圖 × 跑動距離統計</p>
+      <div class="hero-flow">
+        <div class="flow-node">
+          <span>STEP 01</span>
+          <strong>🏸 題目收斂與發想</strong>
+        </div>
+        <div class="flow-arrow">➜</div>
+        <div class="flow-node">
+          <span>STEP 02</span>
+          <strong>📦 Roboflow 資料集</strong>
+        </div>
+        <div class="flow-arrow">➜</div>
+        <div class="flow-node">
+          <span>STEP 03</span>
+          <strong>⚡ Colab T4 訓練</strong>
+        </div>
+        <div class="flow-arrow">➜</div>
+        <div class="flow-node">
+          <span>STEP 04</span>
+          <strong>📊 Streamlit 2D 系統</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- 01 -->
+    <section id="sec-1">
+      <div class="section-header">
+        <span class="section-tag">01</span>
+        <h3>專題動機與題目演進</h3>
+      </div>
+      <p>
+        課程目標為運用 Roboflow 與物件偵測技術實作一套可自動判釋的應用系統。在題目發想初期，曾評估過政府開放資料與公共即時影像（如交通部 TDX 路口 CCTV、觀光署景點直播與河濱公園監視器），最終聚焦於貼近日常運動生活的<strong>「羽球場球員動態軌跡分析」</strong>。
+      </p>
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>💡 生活化應用價值</h4>
+          <p>職業羽球賽事常使用多機位系統分析選手跑動與站位，但一般學校系隊或業餘球友難以取得此類數據。透過本系統，只要用手機錄下球場固定視角畫面，即可自動產出站位熱區與跑動距離，協助檢視防守空檔與體能分配。</p>
+        </div>
+        <div class="info-card">
+          <h4>🧭 題目收斂與決策原因</h4>
+          <p>相較於遠景公共監視器畫質受限、且高速飛行的羽球容易產生嚴重動態模糊，專題策略決定<strong>以「球員動態軌跡 ＋ 標準 2D 球場平面投影」為核心主力</strong>，確保系統在自錄影片測試下具備高穩定度與清晰的視覺呈現。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="sec-2">
+      <div class="section-header">
+        <span class="section-tag">02</span>
+        <h3>開發環境與系統架構設計</h3>
+      </div>
+      <p>
+        專案建置於 <code>C:\Projects\shuttle-track</code>，採用 Python 3.13.15 獨立虛擬環境（<code>env</code>）管理相依套件，並採取「<strong>雲端訓練 ＋ 本機推論</strong>」的分工架構。
+      </p>
+      <div class="callout">
+        <strong>硬體診斷與調度決策：</strong> 經檢查本機 PyTorch 環境為純 CPU 模式（<code>CUDA available: False</code>），若於本機直接訓練千張影像耗時過長。因此將模型訓練移至 <strong>Google Colab T4 GPU</strong> 進行，訓練完成後將權重檔 <code>best.pt</code> 匯回本機執行即時追蹤與網頁展示。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>模組 / 檔案</th>
+            <th>負責功能</th>
+            <th>關鍵套件 / 技術</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>court_utils.py</code></td>
+            <td>標準 BWF 2D 球場繪製（13.4m × 6.1m）、透視變換矩陣、ROI 區域過濾、熱區圖生成</td>
+            <td>OpenCV, NumPy</td>
+          </tr>
+          <tr>
+            <td><code>tracker.py</code></td>
+            <td>YOLO 偵測球員、ByteTrack 賦予固定 ID 追蹤、計算公尺距離、合成雙畫面 H.264 影片</td>
+            <td>Ultralytics, Supervision, PyAV</td>
+          </tr>
+          <tr>
+            <td><code>app.py</code></td>
+            <td>提供 Streamlit 網頁介面：選取影片、滑鼠互動點選球場四角、即時展示結果與圖表</td>
+            <td>Streamlit, streamlit-image-coordinates</td>
+          </tr>
+          <tr>
+            <td><code>train_colab.ipynb</code></td>
+            <td>於 Colab 掛載 Google Drive、解壓資料集並以 GPU 訓練 YOLOv8s 模型</td>
+            <td>Google Colab (T4 GPU), Ultralytics</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 03 -->
+    <section id="sec-3">
+      <div class="section-header">
+        <span class="section-tag">03</span>
+        <h3>資料集準備（Roboflow Universe 開源資料）</h3>
+      </div>
+      <p>
+        為符合「前置訓練採用開源資料集，自錄影片僅作為最終未見過場景的獨立測試集」之設計原則，本專題於 Roboflow Universe 選用涵蓋多角度（轉播視角與場邊手機拍攝視角）的羽球資料集：<code>hongy20/badminton-players-detection-gwgb1</code>（<strong>Version 13</strong>）。
+      </p>
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-value">1,022 張</div>
+          <div class="stat-label">資料集總影像數（v13）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">819 / 139 / 64</div>
+          <div class="stat-label">Train (80%) / Valid (14%) / Test (6%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">2 類別</div>
+          <div class="stat-label">player（球員）、shuttlecock（羽球）</div>
+        </div>
+      </div>
+      <div class="media-slot">
+        <img src="records/roboflow_dataset.jpg" alt="Roboflow 資料集截圖" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="media-placeholder" style="display:none;">
+          <span class="status-pending">圖片放置提示</span><br />
+          可將 Roboflow Dataset 頁面截圖存為 <code>records/roboflow_dataset.png</code>，重新整理本網頁即會自動顯示。
+        </div>
+        <div class="media-caption">圖 3-1：Roboflow Universe 資料集（v13，YOLOv8 格式匯出）</div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="sec-4">
+      <div class="section-header">
+        <span class="section-tag">04</span>
+        <h3>模型訓練過程（Google Colab T4 GPU）</h3>
+      </div>
+      <p>
+        將 Roboflow 匯出的 <code>YOLOv8</code> 格式壓縮檔上傳至 Google Drive，並透過 <code>train_colab.ipynb</code> 在 Colab T4 GPU 環境進行遷移學習訓練：
+      </p>
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>⚙️ 訓練超參數設定</h4>
+          <p>
+            • 基底模型：<code>yolov8s.pt</code><br />
+            • 輸入解析度：<code>imgsz = 640</code><br />
+            • 訓練輪數：<code>epochs = 50</code>（搭配 <code>patience = 15</code> 早停機制）<br />
+            • 批次大小：<code>batch = 16</code>（GPU 記憶體佔用約 4.31 GB）
+          </p>
+        </div>
+        <div class="info-card">
+          <h4>📈 訓練階段觀察（50 Epochs 完整收斂）</h4>
+          <p>
+            • 訓練與驗證 Loss（<code>box_loss</code>、<code>cls_loss</code>、<code>dfl_loss</code>）皆穩定下降，無明顯過擬合現象；第 40 輪關閉 Mosaic 增強後收斂更為平滑。<br />
+            • 第 50 輪最終指標表現優異：<code>mAP50</code> 達約 <strong>0.89</strong>、<code>mAP50-95</code> 達約 <strong>0.65</strong>、<code>Precision</code> 約 <strong>0.95</strong>、<code>Recall</code> 約 <strong>0.86</strong>。<br />
+            • 訓練過程同步留存螢幕錄影檔於 <code>records/</code> 資料夾作為完整歷程佐證。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 18px;">
+        <div class="media-slot">
+          <img src="records/results.jpg" alt="Colab 訓練曲線圖 results.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="media-placeholder" style="display:none;">
+            <span class="status-pending">待放入 Colab 訓練成果</span><br />
+            訓練完成後將 Colab 產出的 <code>results.png</code> 存至 <code>records/results.png</code> 即可自動顯示。
+          </div>
+          <div class="media-caption">圖 4-1：YOLOv8s 訓練 Loss 與 mAP 評估曲線（results.png）</div>
+        </div>
+        <div class="media-slot">
+          <img src="records/confusion_matrix.png" alt="混淆矩陣 confusion_matrix.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="media-placeholder" style="display:none;">
+            <span class="status-pending">選配圖片位置</span><br />
+            若有存下 <code>confusion_matrix.png</code>，放至 <code>records/confusion_matrix.png</code> 即可顯示。
+          </div>
+          <div class="media-caption">圖 4-2：驗證集混淆矩陣（Confusion Matrix）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="sec-5">
+      <div class="section-header">
+        <span class="section-tag">05</span>
+        <h3>系統核心技術與實作流程</h3>
+      </div>
+      <p>
+        為解決實務球場拍攝時「斜拍透視變形」與「場外旁觀者干擾」兩大問題，系統設計了以下五個處理階段：
+      </p>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="step-no">1</div>
+          <h5>四角互動校正</h5>
+          <p>讀取首幀並由使用者點擊球場四個角落，建立精確邊界與座標基準。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-no">2</div>
+          <h5>YOLO 球員偵測</h5>
+          <p>載入訓練完成之 <code>best.pt</code> 權重，僅保留 <code>player</code> 類別偵測框。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-no">3</div>
+          <h5>球場 ROI 過濾</h5>
+          <p>取球員框「底部中心點（雙腳）」檢查是否位於場內，自動排除場外人員。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-no">4</div>
+          <h5>ByteTrack 追蹤</h5>
+          <p>賦予每位場上球員穩定 ID，串聯跨幀移動軌跡並抑制靜止微幅抖動。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-no">5</div>
+          <h5>2D 投影與熱區</h5>
+          <p>透過 OpenCV 透視變換映射至標準 2D 球場平面，換算跑動公尺並繪製熱區。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section id="sec-6">
+      <div class="section-header">
+        <span class="section-tag">06</span>
+        <h3>自錄羽球影片實測與成果展示</h3>
+      </div>
+      <p>
+        本階段將使用實際拍攝之羽球場連續對打影片（未參與模型訓練），透過 Streamlit 網頁介面進行端到端測試，驗證系統於真實場地的追蹤穩定度與 2D 空間映射效果。
+      </p>
+
+      <div class="media-slot">
+        <img src="records/streamlit_calibration.png" alt="Streamlit 網頁校正畫面" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="media-placeholder" style="display:none;">
+          <span class="status-pending">待明日實測填入</span><br />
+          執行 <code>streamlit run app.py</code> 並完成四角點選後，可截圖存為 <code>records/streamlit_calibration.png</code>。
+        </div>
+        <div class="media-caption">圖 6-1：Streamlit 系統互動操作介面與球場四角校正</div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 18px;">
+        <div class="media-slot">
+          <img src="outputs/demo_heatmap.png" alt="2D 站位熱區圖" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="media-placeholder" style="display:none;">
+            <span class="status-pending">待產出熱區圖</span><br />
+            分析完成後將 <code>outputs/*_heatmap.png</code> 對應檔名或複製為 <code>outputs/demo_heatmap.png</code> 即可顯示。
+          </div>
+          <div class="media-caption">圖 6-2：2D 羽球場球員站位熱區圖（Heatmap）</div>
+        </div>
+        <div class="media-slot">
+          <img src="outputs/demo_trails.png" alt="全場移動軌跡圖" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="media-placeholder" style="display:none;">
+            <span class="status-pending">待產出軌跡總覽</span><br />
+            分析完成後將 <code>outputs/*_trails.png</code> 複製為 <code>outputs/demo_trails.png</code> 即可顯示。
+          </div>
+          <div class="media-caption">圖 6-3：2D 羽球場全場移動軌跡總覽圖</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="放大預覽" />
+  </div>
+
+  <script>
+    // Active TOC link on scroll
+    const sections = document.querySelectorAll("main section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            navLinks.forEach((link) => {
+              link.classList.toggle(
+                "active",
+                link.getAttribute("href") === `#${entry.target.id}`
+              );
+            });
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -60% 0px" }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+
+    // Click to zoom images
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    document.querySelectorAll(".media-slot img").forEach((img) => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add("open");
+      });
+    });
+  </script>
+</body>
+</html>
