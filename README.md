@@ -2,7 +2,20 @@
 
 > **課程**：115-1 人工智慧影像判釋應用  
 > **作者**：1160521901 吳佳蓉  
-> **歷程報告**：請直接於瀏覽器開啟專案根目錄下的 [`report.html`](report.html)
+> **開發歷程與實測報告**：
+> - 🌐 **線上閱讀（GitHub Pages）**：[`https://aa135tad.github.io/shuttle-track/report.html`](https://aa135tad.github.io/shuttle-track/report.html) *（需於 GitHub Repo `Settings → Pages` 啟用 `main` 分支）*
+> - 📄 **本機開啟**：直接點開根目錄下的 [`report.html`](report.html)
+
+---
+
+## 📊 最新實測成果預覽（12/14–12/15）
+
+已完成 **8 支實測影片**（1 支單打全場 + 7 支自錄半場雙打，最長 7,277 幀 / 30 FPS）端到端驗證：
+
+| 實測組別 | 賽制 | 處理幀數 / FPS | 累計總跑動距離 | 2D 熱區圖預覽 |
+| :--- | :--- | :--- | :--- | :--- |
+| `510666dd-...9b2e.mp4` | 單打 | 1,329 幀 / 30.0 | **159.56 m**（P1: 65.56 m / P2: 94.0 m） | [`_heatmap.png`](outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_heatmap.png) ｜ [`_trails.png`](outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_trails.png) |
+| `261202_Left_BM3.mp4` | 雙打 | 7,277 幀 / 30.0 | **535.46 m**（P3: 291.7 m / P4: 243.76 m） | [`_heatmap.png`](outputs/261202_Left_BM3_heatmap.png) ｜ [`_trails.png`](outputs/261202_Left_BM3_trails.png) |
 
 ---
 
