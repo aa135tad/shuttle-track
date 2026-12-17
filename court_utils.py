@@ -192,6 +192,38 @@ CALIBRATION_PRESETS: dict[str, dict] = {
             "4. 近端「前發球線」裁判椅側交點",
         ],
     },
+    "half_court_service_box": {
+        "label": "半場發球內框 — 單打邊線 × 前後發球線 (3.96m × 5.18m)",
+        "desc": "專為半場外角被切掉的影片設計！只需點選畫面中間最清楚的 4 個內框交點。",
+        "corners_m": [
+            (0.46, COURT_LENGTH_M / 2.0 + 1.98),
+            (0.46, COURT_LENGTH_M - 0.76),
+            (COURT_WIDTH_M - 0.46, COURT_LENGTH_M - 0.76),
+            (COURT_WIDTH_M - 0.46, COURT_LENGTH_M / 2.0 + 1.98),
+        ],
+        "corner_names": [
+            "1. 遠端單打線 × 前發球線交點",
+            "2. 遠端單打線 × 雙打後發球線交點",
+            "3. 近端單打線 × 雙打後發球線交點",
+            "4. 近端單打線 × 前發球線交點",
+        ],
+    },
+    "left_service_quarter": {
+        "label": "單邊半格發球區 — 左側單打線 × 中線 (2.59m × 3.96m)",
+        "desc": "專為被裁切的直式／特寫短片設計！只需點選單側左半格發球區的 4 個內角。",
+        "corners_m": [
+            (0.46, COURT_LENGTH_M / 2.0 + 1.98),
+            (COURT_WIDTH_M / 2.0, COURT_LENGTH_M / 2.0 + 1.98),
+            (COURT_WIDTH_M / 2.0, COURT_LENGTH_M - 0.76),
+            (0.46, COURT_LENGTH_M - 0.76),
+        ],
+        "corner_names": [
+            "1. 左側單打線 × 前發球線交點",
+            "2. 中線 × 前發球線交點（T 字路口）",
+            "3. 中線 × 雙打後發球線交點",
+            "4. 左側單打線 × 雙打後發球線交點",
+        ],
+    },
 }
 
 
@@ -258,12 +290,17 @@ def project_point(homography: np.ndarray, point: tuple[float, float]) -> tuple[f
     return float(projected[0]), float(projected[1])
 
 
-def is_2d_point_in_court(point_2d: tuple[float, float], margin_m: float = 0.7) -> bool:
+def is_2d_point_in_court(
+    point_2d: tuple[float, float],
+    margin_m: float = 0.2,
+    half_court_only: bool = False,
+) -> bool:
     """Return True if a projected 2D point falls within the court + margin_m."""
     margin_px = margin_m * PIXELS_PER_METER
     min_x = MARGIN_PX - margin_px
     max_x = MARGIN_PX + COURT_WIDTH_M * PIXELS_PER_METER + margin_px
-    min_y = MARGIN_PX - margin_px
+    top_m = (COURT_LENGTH_M / 2.0) if half_court_only else 0.0
+    min_y = MARGIN_PX + top_m * PIXELS_PER_METER - margin_px
     max_y = MARGIN_PX + COURT_LENGTH_M * PIXELS_PER_METER + margin_px
     return (min_x <= point_2d[0] <= max_x) and (min_y <= point_2d[1] <= max_y)
 

@@ -39,6 +39,82 @@ def _find_player_class_ids(model: YOLO) -> list[int]:
     return matched if matched else list(names.keys())
 
 
+def _extract_torso_hist(frame: np.ndarray, xyxy: np.ndarray) -> np.ndarray | None:
+    """Extract normalized HSV histogram of a player's upper-body torso."""
+    h_img, w_img = frame.shape[:2]
+    x1, y1, x2, y2 = [int(round(v)) for v in xyxy]
+    bw, bh = x2 - x1, y2 - y1
+    if bw < 10 or bh < 20:
+        return None
+    tx1 = max(0, x1 + int(bw * 0.2))
+    tx2 = min(w_img, x2 - int(bw * 0.2))
+    ty1 = max(0, y1 + int(bh * 0.15))
+    ty2 = min(h_img, y1 + int(bh * 0.55))
+    if tx2 <= tx1 or ty2 <= ty1:
+        return None
+    crop = frame[ty1:ty2, tx1:tx2]
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    hist = cv2.calcHist([hsv], [0, 1], None, [12, 8], [0, 180, 0, 256])
+    cv2.normalize(hist, hist, 0, 1, cv2.NORM_MINMAX)
+    return hist
+
+
+def _assign_half_court_slots(
+    dets: list[tuple[float, np.ndarray, tuple[float, float], tuple[float, float], np.ndarray | None]],
+    slots: tuple[int, ...],
+    last_pos_2d: dict[int, tuple[float, float]],
+    slot_hists: dict[int, np.ndarray],
+) -> dict[int, tuple[float, np.ndarray, tuple[float, float], tuple[float, float], np.ndarray | None]]:
+    """Assign up to N detections on one half-court using 2D distance + jersey color."""
+    if not dets:
+        return {}
+    dets = sorted(dets, key=lambda d: d[0], reverse=True)[: len(slots)]
+    if len(slots) == 1:
+        return {slots[0]: dets[0]}
+
+    s0, s1 = slots[0], slots[1]
+    has0, has1 = s0 in last_pos_2d, s1 in last_pos_2d
+
+    def _dist_m(d_item, slot_id: int) -> float:
+        p = d_item[3]
+        q = last_pos_2d[slot_id]
+        return pixels_to_meters(math.hypot(p[0] - q[0], p[1] - q[1]))
+
+    def _cost(d_item, slot_id: int) -> float:
+        dist_cost = _dist_m(d_item, slot_id)
+        d_hist = d_item[4]
+        s_hist = slot_hists.get(slot_id)
+        if d_hist is not None and s_hist is not None:
+            color_diff = float(cv2.compareHist(d_hist, s_hist, cv2.HISTCMP_BHATTACHARYYA))
+            return dist_cost + 3.5 * color_diff
+        return dist_cost
+
+    if not has0 and not has1:
+        dets_lr = sorted(dets, key=lambda d: d[3][0])
+        return {slots[i]: dets_lr[i] for i in range(len(dets_lr))}
+
+    if len(dets) == 1:
+        d0 = dets[0]
+        if has0 and has1:
+            chosen = s0 if _cost(d0, s0) <= _cost(d0, s1) else s1
+            return {chosen: d0}
+        if has0:
+            chosen = s0 if _dist_m(d0, s0) <= 1.8 else s1
+            return {chosen: d0}
+        chosen = s1 if _dist_m(d0, s1) <= 1.8 else s0
+        return {chosen: d0}
+
+    # Two detections on the half-court: minimize combined distance + appearance cost
+    d0, d1 = dets[0], dets[1]
+    if has0 and has1:
+        cost_direct = _cost(d0, s0) + _cost(d1, s1)
+        cost_swap = _cost(d0, s1) + _cost(d1, s0)
+        return {s0: d0, s1: d1} if cost_direct <= cost_swap else {s0: d1, s1: d0}
+    if has0:
+        return {s0: d0, s1: d1} if _cost(d0, s0) <= _cost(d1, s0) else {s0: d1, s1: d0}
+    return {s1: d0, s0: d1} if _cost(d0, s1) <= _cost(d1, s1) else {s1: d1, s0: d0}
+
+
 class _VideoWriterH264:
     """Write browser-playable H.264 MP4 via PyAV, with OpenCV fallback."""
 
@@ -94,6 +170,7 @@ def process_video(
     calibration_mode: str = "full_court",
     match_mode: str = "singles",
     conf_threshold: float = 0.35,
+    court_margin_m: float = 0.0,
     trail_length: int = 45,
     frame_stride: int = 1,
     max_frames: int = 0,
@@ -149,9 +226,11 @@ def process_video(
     player_distances_m: dict[int, float] = defaultdict(float)
     player_frames: dict[int, int] = defaultdict(int)
     last_pos_2d: dict[int, tuple[float, float]] = {}
+    slot_hists: dict[int, np.ndarray] = {}
 
     court_poly_draw = np.array(court_corners, dtype=np.int32).reshape((-1, 1, 2))
     net_y_px = MARGIN_PX + (COURT_LENGTH_M / 2.0) * PIXELS_PER_METER
+    half_court_only = calibration_mode in {"half_court_near", "half_court_service_box"}
     frame_idx = 0
     processed_count = 0
 
@@ -186,25 +265,45 @@ def process_video(
             if boxes is not None and boxes.id is not None and len(boxes) > 0:
                 xyxy_list = boxes.xyxy.cpu().numpy()
                 id_list = boxes.id.int().cpu().tolist()
-                candidates: dict[int, tuple[float, np.ndarray, tuple[float, float], tuple[float, float]]] = {}
+                far_dets = []
+                near_dets = []
+                candidates = {}
 
                 for xyxy, track_id in zip(xyxy_list, id_list):
                     tid = int(track_id)
                     foot_vid = (float((xyxy[0] + xyxy[2]) / 2.0), float(xyxy[3]))
                     pt_2d = project_point(homography, foot_vid)
                     # Filter out detections outside the calibrated badminton court
-                    if not is_2d_point_in_court(pt_2d, margin_m=0.7):
+                    if not is_2d_point_in_court(pt_2d, margin_m=court_margin_m, half_court_only=half_court_only):
                         continue
 
-                    if match_mode == "singles":
-                        tid = 1 if pt_2d[1] < net_y_px else 2
-
                     area = float((xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]))
-                    # Keep at most 1 detection per player ID per frame (largest box wins)
-                    if tid not in candidates or area > candidates[tid][0]:
-                        candidates[tid] = (area, xyxy, foot_vid, pt_2d)
+                    torso_hist = _extract_torso_hist(frame, xyxy)
+                    det_item = (area, xyxy, foot_vid, pt_2d, torso_hist)
 
-                for tid, (_, xyxy, foot_vid, pt_2d) in candidates.items():
+                    if match_mode in {"singles", "doubles"}:
+                        if pt_2d[1] < net_y_px:
+                            far_dets.append(det_item)
+                        else:
+                            near_dets.append(det_item)
+                    else:
+                        if tid not in candidates or area > candidates[tid][0]:
+                            candidates[tid] = det_item
+
+                if match_mode == "singles":
+                    candidates.update(_assign_half_court_slots(far_dets, (1,), last_pos_2d, slot_hists))
+                    candidates.update(_assign_half_court_slots(near_dets, (2,), last_pos_2d, slot_hists))
+                elif match_mode == "doubles":
+                    candidates.update(_assign_half_court_slots(far_dets, (1, 2), last_pos_2d, slot_hists))
+                    candidates.update(_assign_half_court_slots(near_dets, (3, 4), last_pos_2d, slot_hists))
+
+                for tid, (_, xyxy, foot_vid, pt_2d, torso_hist) in candidates.items():
+                    if torso_hist is not None:
+                        if tid not in slot_hists:
+                            slot_hists[tid] = torso_hist
+                        else:
+                            # Gently adapt appearance histogram
+                            slot_hists[tid] = cv2.addWeighted(slot_hists[tid], 0.92, torso_hist, 0.08, 0)
                     x1, y1, x2, y2 = [int(round(v)) for v in xyxy]
                     color = get_player_color(tid)
                     cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
@@ -292,8 +391,8 @@ def process_video(
                 cv2.polylines(trails_img, [arr], isClosed=False, color=color, thickness=2, lineType=cv2.LINE_AA)
     cv2.imwrite(str(out_trails_path), trails_img)
 
-    # Filter out brief noise tracks (< 15 frames) in free tracking mode
-    min_frames = 1 if match_mode == "singles" else 15
+    # Filter out brief noise tracks (< 15 frames) only in unpinned free mode
+    min_frames = 1 if match_mode in {"singles", "doubles"} else 15
     players_summary = [
         {
             "player_id": f"Player {tid}",
@@ -307,6 +406,7 @@ def process_video(
 
     summary = {
         "video_name": video_path.name,
+        "match_mode": match_mode,
         "processed_frames": processed_count,
         "effective_fps": round(effective_fps, 2),
         "total_players": len(players_summary),

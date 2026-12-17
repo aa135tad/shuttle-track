@@ -481,6 +481,8 @@
     .media-slot img,
     .media-slot video {
       max-width: 100%;
+      max-height: 440px;
+      width: auto;
       border-radius: 8px;
       cursor: zoom-in;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
@@ -807,39 +809,129 @@
     <section id="sec-6">
       <div class="section-header">
         <span class="section-tag">06</span>
-        <h3>自錄羽球影片實測與成果展示</h3>
+        <h3>自錄羽球影片實測與成果展示（12/14–12/15 更新）</h3>
       </div>
       <p>
-        本階段將使用實際拍攝之羽球場連續對打影片（未參與模型訓練），透過 Streamlit 網頁介面進行端到端測試，驗證系統於真實場地的追蹤穩定度與 2D 空間映射效果。
+        本階段使用未參與模型訓練之真實羽球對打影片進行端到端實測，涵蓋<strong>單打全場（Singles）</strong>與<strong>自錄半場雙打（Doubles）</strong>兩大情境，共完成 8 支實測影片分析，驗證系統於長時段追蹤（最高 7,277 幀）與不同拍攝視角下的穩定度及 2D 空間映射效果。
       </p>
 
-      <div class="media-slot">
-        <img src="records/streamlit_calibration.png" alt="Streamlit 網頁校正畫面" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-        <div class="media-placeholder" style="display:none;">
-          <span class="status-pending">待明日實測填入</span><br />
-          執行 <code>streamlit run app.py</code> 並完成四角點選後，可截圖存為 <code>records/streamlit_calibration.png</code>。
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-value">8 支</div>
+          <div class="stat-label">12/14–12/15 完成實測影片（1 單打 + 7 雙打）</div>
         </div>
-        <div class="media-caption">圖 6-1：Streamlit 系統互動操作介面與球場四角校正</div>
+        <div class="stat-card">
+          <div class="stat-value">30.0 FPS</div>
+          <div class="stat-label">穩定輸出幀率（最長 7,277 幀連續追蹤）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">535.46 m</div>
+          <div class="stat-label">單支雙打實測最高累計跑動距離</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>組別 A — 單打全場實測（<code>510666dd-fbb2-4b37-95ea-ed01ccc49b2e.mp4</code>）：</strong>
+        共處理 <code>1,329</code> 幀（<code>30.0 FPS</code>），系統穩定鎖定 <code>Player 1</code>（65.56 m / 1,282 幀）與 <code>Player 2</code>（94.0 m / 1,316 幀），雙人合計跑動 <strong>159.56 m</strong>，無任何 ID 分裂或場外誤判。
       </div>
 
       <div class="grid-2" style="margin-top: 18px;">
         <div class="media-slot">
-          <img src="outputs/demo_heatmap.png" alt="2D 站位熱區圖" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-          <div class="media-placeholder" style="display:none;">
-            <span class="status-pending">待產出熱區圖</span><br />
-            分析完成後將 <code>outputs/*_heatmap.png</code> 對應檔名或複製為 <code>outputs/demo_heatmap.png</code> 即可顯示。
-          </div>
-          <div class="media-caption">圖 6-2：2D 羽球場球員站位熱區圖（Heatmap）</div>
+          <img src="outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_heatmap.png" alt="單打全場 2D 站位熱區圖" />
+          <div class="media-caption">圖 6-1：單打全場 2D 羽球場球員站位熱區圖（Heatmap）</div>
         </div>
         <div class="media-slot">
-          <img src="outputs/demo_trails.png" alt="全場移動軌跡圖" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-          <div class="media-placeholder" style="display:none;">
-            <span class="status-pending">待產出軌跡總覽</span><br />
-            分析完成後將 <code>outputs/*_trails.png</code> 複製為 <code>outputs/demo_trails.png</code> 即可顯示。
-          </div>
-          <div class="media-caption">圖 6-3：2D 羽球場全場移動軌跡總覽圖</div>
+          <img src="outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_trails.png" alt="單打全場移動軌跡總覽圖" />
+          <div class="media-caption">圖 6-2：單打全場移動軌跡總覽圖（Player 1 藍 / Player 2 綠）</div>
         </div>
       </div>
+
+      <div class="callout" style="margin-top: 24px;">
+        <strong>組別 B — 自錄半場雙打實測（<code>261202_Left_BM3.mp4</code>）：</strong>
+        套用「半場發球內框校正」與「雙打鎖定模式」，共處理 <code>7,277</code> 幀（<code>30.0 FPS</code>），精準鎖定近端半場兩位雙打球員（<code>Player 3</code>：291.7 m / 5,910 幀；<code>Player 4</code>：243.76 m / 5,898 幀），合計跑動 <strong>535.46 m</strong>，熱區圖清楚呈現雙打左右站位輪轉分工。
+      </div>
+
+      <div class="grid-2" style="margin-top: 18px;">
+        <div class="media-slot">
+          <img src="outputs/261202_Left_BM3_heatmap.png" alt="自錄雙打近端半場 2D 站位熱區圖" />
+          <div class="media-caption">圖 6-3：自錄半場雙打 2D 站位熱區圖（清楚呈現左右分工）</div>
+        </div>
+        <div class="media-slot">
+          <img src="outputs/261202_Left_BM3_trails.png" alt="自錄雙打移動軌跡總覽圖" />
+          <div class="media-caption">圖 6-4：自錄半場雙打移動軌跡總覽圖（Player 3 粉 / Player 4 橘）</div>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 26px; margin-bottom: 6px; color: var(--primary); font-size: 16px;">📊 12/14–12/15 實測影片數據彙整表</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>影片檔名</th>
+            <th>賽制模式</th>
+            <th>處理幀數 / FPS</th>
+            <th>累計總距離</th>
+            <th>各球員跑動距離明細</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>510666dd-...9b2e.mp4</code></td>
+            <td>單打 (Singles)</td>
+            <td>1,329 幀 / 30.0</td>
+            <td><strong>159.56 m</strong></td>
+            <td>Player 1: 65.56 m ｜ Player 2: 94.0 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Left_BM3.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>7,277 幀 / 30.0</td>
+            <td><strong>535.46 m</strong></td>
+            <td>Player 3: 291.7 m ｜ Player 4: 243.76 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Right_Or2.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>6,381 幀 / 30.0</td>
+            <td><strong>455.90 m</strong></td>
+            <td>Player 3: 217.45 m ｜ Player 4: 238.45 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Left_Or2.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>6,349 幀 / 29.99</td>
+            <td><strong>353.94 m</strong></td>
+            <td>Player 3: 197.54 m ｜ Player 4: 156.4 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Right_BM2.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>3,559 幀 / 30.0</td>
+            <td><strong>265.19 m</strong></td>
+            <td>Player 3: 125.13 m ｜ Player 4: 140.06 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Right_Or1.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>4,559 幀 / 30.0</td>
+            <td><strong>258.51 m</strong></td>
+            <td>Player 3: 118.43 m ｜ Player 4: 140.08 m</td>
+          </tr>
+          <tr>
+            <td><code>261202_Left_Or4.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>1,724 幀 / 15.0</td>
+            <td><strong>106.58 m</strong></td>
+            <td>Player 3: 50.93 m ｜ Player 4: 54.81 m（含短暫遠端 P1: 0.84 m）</td>
+          </tr>
+          <tr>
+            <td><code>261202_Left_BM1.mp4</code></td>
+            <td>雙打 (Doubles)</td>
+            <td>500 幀 / 30.0</td>
+            <td><strong>56.79 m</strong></td>
+            <td>Player 3: 18.91 m ｜ Player 4: 37.88 m</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- 07 -->
@@ -862,18 +954,23 @@
         <tbody>
           <tr>
             <td><strong>斜拍切角或半場拍攝無法點選全場四角</strong></td>
-            <td>攝影機角度受限，近端底角超出畫面外，或學校錄影僅拍到單邊半場。</td>
-            <td>新增 <strong>4 種校正模式</strong>（全場、半場、跨網核心、前發球區）搭配<strong>即時 2D 點選範例圖</strong>與<strong>單步退回按鈕</strong>，透過任意 4 個已知線條交點即可推算整座球場。</td>
+            <td>攝影機角度受限，近端底角超出畫面外，或學校錄影僅拍到單邊半場／直式裁切。</td>
+            <td>擴充至 <strong>6 種校正模式</strong>（含 12/15 新增之「半場發球內框 3.96m × 5.18m」與「單邊半格發球區 2.59m × 3.96m」），搭配<strong>即時 2D 點選範例圖</strong>與<strong>單步退回按鈕</strong>，透過任意 4 個已知線條交點即可推算整座球場。</td>
           </tr>
           <tr>
             <td><strong>轉播剪接導致球員分裂成 16 位</strong></td>
             <td>發球間隔剪接慢動作重播或特寫，使 ByteTrack 重新賦予新 ID。</td>
-            <td>新增 <strong>「單打半場 ID 鎖定模式」</strong>，依網子遠近半場固定鎖定為 <code>Player 1</code> 與 <code>Player 2</code>；自由模式亦過濾低於 15 幀之短暫雜訊。</td>
+            <td>新增 <strong>「單打 / 雙打半場 ID 鎖定模式」</strong>，依網子遠近半場固定鎖定 2 位（單打）或 4 位（雙打）球員，斷訊重連或剪接後自動接回最近球員，不會暴增人數。</td>
           </tr>
           <tr>
             <td><strong>背景誤框造成跨場斜線</strong></td>
             <td>同半場之線審/網柱偶爾被誤判為球員，或換幕跳點直接連線。</td>
             <td>實作 <strong>「每半場最大框篩選」</strong>（每幀每區僅留最大面積球員本體）與 <strong>「瞬移自動斷線」</strong>（單幀移動 &gt; 1.8m 自動斷開重繪）。</td>
+          </tr>
+          <tr>
+            <td><strong>場邊貼線走動之路人誤入追蹤</strong></td>
+            <td>邊界容許範圍過寬時，緊貼邊線行走的旁觀者會被判定為場內球員。</td>
+            <td>新增 <strong>「場地邊界容許寬度（<code>court_margin_m</code>，預設 <code>-0.15 m</code>）」</strong> 與 <strong>「⚡ 快速試跑前 150 幀」</strong>，可先花 5 秒驗證邊界過濾效果再執行全片分析。</td>
           </tr>
           <tr>
             <td><strong>瀏覽器無法直接播放輸出影片</strong></td>

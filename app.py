@@ -25,8 +25,9 @@ for d in (VIDEOS_DIR, MODELS_DIR, OUTPUTS_DIR):
 DISPLAY_WIDTH = 820
 
 
-def _read_first_frame_rgb(video_path: Path) -> tuple[np.ndarray, int, int] | None:
-    cap = cv2.VideoCapture(str(video_path))
+@st.cache_data(show_spinner=False)
+def _read_first_frame_rgb(video_path_str: str) -> tuple[np.ndarray, int, int] | None:
+    cap = cv2.VideoCapture(video_path_str)
     if not cap.isOpened():
         return None
     ret, frame = cap.read()
@@ -81,7 +82,9 @@ def _render_results(summary: dict) -> None:
     st.subheader("📊 分析結果與 2D 球場視覺化")
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("偵測球員數", f"{summary['total_players']} 位")
+    mode = summary.get("match_mode", "singles")
+    mode_text = "單打（固定 2 位）" if mode == "singles" else "雙打（固定 4 位）"
+    c1.metric("分析賽制", mode_text)
     c2.metric("累計總跑動距離", f"{summary['total_distance_m']} m")
     c3.metric("分析總幀數", f"{summary['processed_frames']} frames")
 
@@ -177,16 +180,24 @@ def main() -> None:
         st.subheader("🎛️ 追蹤參數")
         match_mode = st.selectbox(
             "賽制模式（決定球員 ID 鎖定方式）",
-            options=["singles", "free"],
+            options=["singles", "doubles"],
             index=0,
             format_func=lambda m: (
                 "單打模式（固定鎖定遠/近 2 位球員）"
                 if m == "singles"
-                else "雙打 / 自由追蹤（ByteTrack 自動編號）"
+                else "雙打模式（固定鎖定遠/近 4 位球員）"
             ),
-            help="單打模式依網子上下半場鎖定 Player 1 / Player 2，可避免剪接重播或短暫遮擋導致人數分裂。",
+            help="依網子上下半場固定鎖定 2 位或 4 位球員，斷訊重連或重播剪接後會自動接回最近球員，不會暴增人數。",
         )
         conf_threshold = st.slider("偵測信心門檻 (Confidence)", 0.15, 0.80, 0.35, 0.05)
+        court_margin_m = st.slider(
+            "場地邊界容許寬度 (公尺)",
+            -0.4,
+            0.6,
+            -0.15,
+            0.05,
+            help="負值（如 -0.15）代表必須確實站在線內 15 公分以上，可嚴格排除貼著邊線走動的路人。",
+        )
         trail_length = st.slider("動態軌跡尾巴長度 (幀數)", 10, 120, 45, 5)
         frame_stride = st.selectbox(
             "跳幀加速（Demo 時可加快處理）",
@@ -202,8 +213,12 @@ def main() -> None:
             step=100,
         )
 
-        # Saved results loader for fast Demo
-        saved_stats = sorted(OUTPUTS_DIR.glob("*_stats.json"))
+        # Saved results loader for fast Demo (newest first)
+        saved_stats = sorted(
+            OUTPUTS_DIR.glob("*_stats.json"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
         if saved_stats:
             st.divider()
             st.subheader("📂 已完成的分析紀錄")
@@ -230,7 +245,7 @@ def main() -> None:
         st.session_state["corners"] = []
         st.session_state["last_click"] = None
 
-    frame_data = _read_first_frame_rgb(selected_video)
+    frame_data = _read_first_frame_rgb(str(selected_video))
     if frame_data is None:
         st.error(f"無法讀取影片第一幀：{selected_video.name}")
         return
@@ -263,7 +278,12 @@ def main() -> None:
     col_img, col_ctrl = st.columns([3, 1])
     with col_img:
         preview_img = _draw_calibration_preview(first_rgb, corners, scale)
-        click = streamlit_image_coordinates(preview_img, key=f"calib_{selected_video.name}")
+        click = streamlit_image_coordinates(
+            preview_img,
+            width=preview_img.width,
+            image_format="JPEG",
+            key="calib_canvas",
+        )
         if click is not None and len(corners) < 4:
             click_xy = (click["x"], click["y"])
             if click_xy != st.session_state.get("last_click"):
@@ -305,10 +325,17 @@ def main() -> None:
             disabled=not ready,
             use_container_width=True,
         )
+        quick_clicked = st.button(
+            "⚡ 快速試跑前 150 幀（驗證邊界）",
+            disabled=not ready,
+            use_container_width=True,
+            help="先跑前 5 秒確認沒有抓到場外路人，不用等整支跑完。",
+        )
         if not ready:
             st.caption("請先在左側圖片點滿 4 個球場角落即可開始。")
 
-    if run_clicked and ready:
+    if (run_clicked or quick_clicked) and ready:
+        effective_max_frames = 150 if quick_clicked else int(max_frames)
         progress_bar = st.progress(0.0, text="正在載入模型與分析影片...")
 
         def _on_progress(cur: int, total: int) -> None:
@@ -324,13 +351,15 @@ def main() -> None:
                 calibration_mode=calib_mode,
                 match_mode=match_mode,
                 conf_threshold=conf_threshold,
+                court_margin_m=court_margin_m,
                 trail_length=trail_length,
                 frame_stride=int(frame_stride),
-                max_frames=int(max_frames),
+                max_frames=effective_max_frames,
                 progress_callback=_on_progress,
             )
         progress_bar.progress(1.0, text="分析完成！")
         st.session_state["last_summary"] = summary
+        st.rerun()
 
     if "last_summary" in st.session_state:
         _render_results(st.session_state["last_summary"])
