@@ -2,6 +2,8 @@ ultralytics
 supervision
 opencv-python
 numpy
-roboflow
+av
+pillow
 streamlit
 streamlit-image-coordinates
+roboflow
