@@ -1,0 +1,25 @@
+{
+  "video_name": "261202_Left_BM1.mp4",
+  "match_mode": "doubles",
+  "processed_frames": 500,
+  "effective_fps": 30.0,
+  "total_players": 2,
+  "total_distance_m": 56.79,
+  "players": [
+    {
+      "player_id": "Player 3",
+      "track_id": 3,
+      "distance_m": 18.91,
+      "frames_tracked": 464
+    },
+    {
+      "player_id": "Player 4",
+      "track_id": 4,
+      "distance_m": 37.88,
+      "frames_tracked": 411
+    }
+  ],
+  "tracked_video": "C:\\Projects\\shuttle-track\\outputs\\261202_Left_BM1_tracked.mp4",
+  "heatmap_image": "C:\\Projects\\shuttle-track\\outputs\\261202_Left_BM1_heatmap.png",
+  "trails_image": "C:\\Projects\\shuttle-track\\outputs\\261202_Left_BM1_trails.png"
+}

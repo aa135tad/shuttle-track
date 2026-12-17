@@ -478,13 +478,20 @@
       margin-top: 14px;
     }
 
-    .media-slot img,
-    .media-slot video {
+    .media-slot img {
       max-width: 100%;
       max-height: 440px;
       width: auto;
       border-radius: 8px;
       cursor: zoom-in;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .media-slot video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 8px;
+      background: #111827;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
     }
 
@@ -835,6 +842,11 @@
         共處理 <code>1,329</code> 幀（<code>30.0 FPS</code>），系統穩定鎖定 <code>Player 1</code>（65.56 m / 1,282 幀）與 <code>Player 2</code>（94.0 m / 1,316 幀），雙人合計跑動 <strong>159.56 m</strong>，無任何 ID 分裂或場外誤判。
       </div>
 
+      <div class="media-slot">
+        <video controls preload="metadata" playsinline src="outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_tracked.mp4"></video>
+        <div class="media-caption">影片 6-1：單打全場雙畫面追蹤輸出（左：原影片球員追蹤 ｜ 右：2D 球場即時投影，H.264 實測 Demo）</div>
+      </div>
+
       <div class="grid-2" style="margin-top: 18px;">
         <div class="media-slot">
           <img src="outputs/510666dd-fbb2-4b37-95ea-ed01ccc49b2e_heatmap.png" alt="單打全場 2D 站位熱區圖" />
@@ -847,8 +859,13 @@
       </div>
 
       <div class="callout" style="margin-top: 24px;">
-        <strong>組別 B — 自錄半場雙打實測（<code>261202_Left_BM3.mp4</code>）：</strong>
-        套用「半場發球內框校正」與「雙打鎖定模式」，共處理 <code>7,277</code> 幀（<code>30.0 FPS</code>），精準鎖定近端半場兩位雙打球員（<code>Player 3</code>：291.7 m / 5,910 幀；<code>Player 4</code>：243.76 m / 5,898 幀），合計跑動 <strong>535.46 m</strong>，熱區圖清楚呈現雙打左右站位輪轉分工。
+        <strong>組別 B — 自錄半場雙打實測（<code>261202_Left_BM1.mp4</code> 影片 Demo ／ <code>261202_Left_BM3.mp4</code> 完整熱區）：</strong>
+        套用「半場發球內框校正」與「雙打鎖定模式」：輕量 Demo <code>261202_Left_BM1.mp4</code>（<code>500</code> 幀 / <code>30.0 FPS</code>）合計跑動 <strong>56.79 m</strong>（Player 3: 18.91 m、Player 4: 37.88 m）；完整長片 <code>261202_Left_BM3.mp4</code>（<code>7,277</code> 幀 / <code>30.0 FPS</code>）合計跑動 <strong>535.46 m</strong>，熱區圖清楚呈現雙打左右站位輪轉分工。
+      </div>
+
+      <div class="media-slot">
+        <video controls preload="metadata" playsinline src="outputs/261202_Left_BM1_tracked.mp4"></video>
+        <div class="media-caption">影片 6-2：自錄半場雙打雙畫面追蹤輸出（<code>261202_Left_BM1_tracked.mp4</code>，500 幀 / 30 FPS 實測 Demo）</div>
       </div>
 
       <div class="grid-2" style="margin-top: 18px;">

@@ -1,0 +1,25 @@
+{
+  "video_name": "510666dd-fbb2-4b37-95ea-ed01ccc49b2e.mp4",
+  "match_mode": "singles",
+  "processed_frames": 1329,
+  "effective_fps": 30.0,
+  "total_players": 2,
+  "total_distance_m": 159.56,
+  "players": [
+    {
+      "player_id": "Player 1",
+      "track_id": 1,
+      "distance_m": 65.56,
+      "frames_tracked": 1282
+    },
+    {
+      "player_id": "Player 2",
+      "track_id": 2,
+      "distance_m": 94.0,
+      "frames_tracked": 1316
+    }
+  ],
+  "tracked_video": "C:\\Projects\\shuttle-track\\outputs\\510666dd-fbb2-4b37-95ea-ed01ccc49b2e_tracked.mp4",
+  "heatmap_image": "C:\\Projects\\shuttle-track\\outputs\\510666dd-fbb2-4b37-95ea-ed01ccc49b2e_heatmap.png",
+  "trails_image": "C:\\Projects\\shuttle-track\\outputs\\510666dd-fbb2-4b37-95ea-ed01ccc49b2e_trails.png"
+}
